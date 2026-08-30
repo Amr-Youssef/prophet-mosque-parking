@@ -39,10 +39,18 @@ export function SettingsContent({ initialSettings }: SettingsContentProps) {
     try {
       if (settings.id) {
         // Update existing settings
-        await supabase.from("user_settings").update(settings).eq("id", settings.id)
+        const { error } = await supabase.from("user_settings").update(settings).eq("id", settings.id)
+        if (error) {
+          console.error("Error saving settings:", error)
+          return
+        }
       } else {
         // Insert new settings
-        const { data } = await supabase.from("user_settings").insert(settings).select().single()
+        const { data, error } = await supabase.from("user_settings").insert(settings).select().single()
+        if (error) {
+          console.error("Error saving settings:", error)
+          return
+        }
         if (data) {
           setSettings(data)
         }

@@ -69,7 +69,7 @@ export function ParkingMapClient({ parkingAreas: initialAreas, entrances }: Park
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Real-time Indicator */}
-      <div className="flex items-center justify-center gap-2 p-2.5 sm:p-3 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+      <div className="flex items-center justify-center gap-2 p-2.5 sm:p-3 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-800">
         <Radio className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-600 animate-pulse" />
         <span className="text-xs sm:text-sm font-medium text-green-700 dark:text-green-300">
           🔴 تحديثات فورية
@@ -86,11 +86,11 @@ export function ParkingMapClient({ parkingAreas: initialAreas, entrances }: Park
         </CardHeader>
         <CardContent className="p-4 sm:p-6 pt-0">
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <div className="text-center p-3 sm:p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
+            <div className="text-center p-3 sm:p-4 bg-green-50 dark:bg-green-900 rounded-lg">
               <div className="text-2xl sm:text-3xl font-bold text-green-600 dark:text-green-400">{totalAvailable}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground mt-1">مواقف متاحة</div>
             </div>
-            <div className="text-center p-3 sm:p-4 bg-red-50 dark:bg-red-950/20 rounded-lg">
+            <div className="text-center p-3 sm:p-4 bg-red-50 dark:bg-red-900 rounded-lg">
               <div className="text-2xl sm:text-3xl font-bold text-red-600 dark:text-red-400">{totalOccupied}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground mt-1">مشغول حالياً</div>
             </div>

@@ -1,16 +1,21 @@
 import { createClient } from "@/lib/supabase/server"
-import { NavigationBar } from "@/components/navigation-bar"
 import { RecommendationsContent } from "@/components/recommendations-content"
 import { Sparkles } from "lucide-react"
+
+// Cache data for 30 seconds
+export const revalidate = 30
 
 export default async function RecommendationsPage() {
   const supabase = await createClient()
 
-  // Fetch all parking areas
-  const { data: parkingAreas } = await supabase.from("parking_areas").select("*").order("area_number")
-
-  // Fetch all entrances
-  const { data: entrances } = await supabase.from("entrances").select("*").order("entrance_number")
+  // Fetch parking areas and entrances in parallel
+  const [areasResult, entrancesResult] = await Promise.all([
+    supabase.from("parking_areas").select("*").order("area_number"),
+    supabase.from("entrances").select("*").order("entrance_number")
+  ])
+  
+  const parkingAreas = areasResult.data
+  const entrances = entrancesResult.data
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -31,9 +36,6 @@ export default async function RecommendationsPage() {
       <main className="container mx-auto px-4 py-6">
         <RecommendationsContent parkingAreas={parkingAreas || []} entrances={entrances || []} />
       </main>
-
-      {/* Navigation Bar */}
-      <NavigationBar />
     </div>
   )
 }

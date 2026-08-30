@@ -1,9 +1,11 @@
 import { createClient } from "@/lib/supabase/server"
 import { ParkingMapClient } from "@/components/parking-map-client"
-import { NavigationBar } from "@/components/navigation-bar"
 import { CurrentTime } from "@/components/current-time"
 import Image from "next/image"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, Link2, FileText } from "lucide-react"
+
+// Cache data for 30 seconds
+export const revalidate = 30
 
 export default async function HomePage() {
   // Check if Supabase credentials are configured
@@ -59,12 +61,13 @@ export default async function HomePage() {
       {/* Main Content */}
       <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6">
         {!isConfigured && (
-          <div className="mb-4 sm:mb-6 rounded-lg border-2 border-amber-500 bg-amber-50 dark:bg-amber-950/20 p-4 sm:p-6">
+          <div className="mb-4 sm:mb-6 rounded-lg border-2 border-amber-500 bg-amber-50 dark:bg-amber-900 p-4 sm:p-6">
             <div className="flex items-start gap-3 sm:gap-4">
               <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600 flex-shrink-0 mt-1" />
               <div className="flex-1">
-                <h3 className="text-base sm:text-lg font-bold text-amber-900 dark:text-amber-100 mb-2">
-                  🔗 المشروع غير متصل بقاعدة البيانات
+                <h3 className="text-base sm:text-lg font-bold text-amber-900 dark:text-amber-100 mb-2 flex items-center gap-2">
+                  <Link2 className="h-4 w-4 sm:h-5 sm:w-5" />
+                  المشروع غير متصل بقاعدة البيانات
                 </h3>
                 <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200 mb-3 sm:mb-4">
                   لعرض البيانات الحقيقية، تحتاج إلى ربط المشروع بـ Supabase:
@@ -86,8 +89,9 @@ export default async function HomePage() {
                     أعد تشغيل المشروع
                   </li>
                 </ol>
-                <p className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-300 mt-3 sm:mt-4">
-                  📘 للتفاصيل الكاملة، راجع ملف <strong>DATABASE_SETUP.md</strong> أو <strong>QUICKSTART.md</strong>
+                <p className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-300 mt-3 sm:mt-4 flex items-center gap-1">
+                  <FileText className="h-3 w-3 sm:h-4 sm:w-4" />
+                  للتفاصيل الكاملة، راجع ملف <strong>DATABASE_SETUP.md</strong> أو <strong>QUICKSTART.md</strong>
                 </p>
               </div>
             </div>
@@ -96,9 +100,6 @@ export default async function HomePage() {
         
         <ParkingMapClient parkingAreas={parkingAreas || []} entrances={entrances || []} />
       </main>
-
-      {/* Navigation Bar */}
-      <NavigationBar />
     </div>
   )
 }

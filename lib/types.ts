@@ -8,6 +8,7 @@ export interface ParkingArea {
   direction_en: string
   total_spaces: number
   occupied_spaces: number
+  reserved_spaces: number
   latitude: number | string | null
   longitude: number | string | null
   description_ar: string | null
@@ -102,13 +103,15 @@ export function getParkingAreasByDirection(areas: ParkingArea[], direction: stri
     .sort((a, b) => a.area_number - b.area_number)
 }
 
-export function getLoadPercentage(area: Pick<ParkingArea, "occupied_spaces" | "total_spaces">): number {
+export function getLoadPercentage(area: Pick<ParkingArea, "occupied_spaces" | "reserved_spaces" | "total_spaces">): number {
   if (area.total_spaces === 0) return 0
-  return Math.min((area.occupied_spaces / area.total_spaces) * 100, 100)
+  const reserved = area.reserved_spaces || 0
+  return Math.min(((area.occupied_spaces + reserved) / area.total_spaces) * 100, 100)
 }
 
-export function getAvailableSpaces(area: Pick<ParkingArea, "occupied_spaces" | "total_spaces">): number {
-  return Math.max(area.total_spaces - area.occupied_spaces, 0)
+export function getAvailableSpaces(area: Pick<ParkingArea, "occupied_spaces" | "reserved_spaces" | "total_spaces">): number {
+  const reserved = area.reserved_spaces || 0
+  return Math.max(area.total_spaces - area.occupied_spaces - reserved, 0)
 }
 
 export function getArabicUnitCode(unitCode: string): string {

@@ -82,61 +82,92 @@ export function RecommendationsContent({ parkingAreas, entrances }: Recommendati
   const calculateRecommendations = () => {
     if (!userLocation) return
 
-    const recs: Recommendation[] = parkingAreas
-      .map((area) => {
-        // Find nearest entrance
-        let nearestEntrance = entrances[0]
-        let minDistance = Number.POSITIVE_INFINITY
+    // First pass: calculate raw values for all areas to find min/max for normalization
+    const rawData = parkingAreas.map((area) => {
+      // Prepare coordinates (account for strings from the API)
+      const areaLatitude = typeof area.latitude === "string" ? Number(area.latitude) : area.latitude
+      const areaLongitude = typeof area.longitude === "string" ? Number(area.longitude) : area.longitude
 
+      // Find nearest entrance to the PARKING AREA (not the user)
+      let nearestEntrance = entrances[0]
+      let minEntranceDistance = Number.POSITIVE_INFINITY
+
+      if (areaLatitude && areaLongitude) {
         entrances.forEach((entrance) => {
           const dist = calculateDistance(
-            userLocation.latitude,
-            userLocation.longitude,
+            areaLatitude,
+            areaLongitude,
             entrance.latitude,
             entrance.longitude,
           )
-          if (dist < minDistance) {
-            minDistance = dist
+          if (dist < minEntranceDistance) {
+            minEntranceDistance = dist
             nearestEntrance = entrance
           }
         })
+      }
 
-        // Prepare coordinates (account for strings from the API)
-        const areaLatitude = typeof area.latitude === "string" ? Number(area.latitude) : area.latitude
-        const areaLongitude = typeof area.longitude === "string" ? Number(area.longitude) : area.longitude
+      // Calculate distance from USER to parking area
+      const distance =
+        areaLatitude && areaLongitude
+          ? calculateDistance(userLocation.latitude, userLocation.longitude, areaLatitude, areaLongitude)
+          : 999 // fallback large distance if no coords
 
-        // Calculate distance to parking area
-        const distance =
-          areaLatitude && areaLongitude
-            ? calculateDistance(userLocation.latitude, userLocation.longitude, areaLatitude, areaLongitude)
-            : minDistance
+      // Calculate occupancy dynamics
+      const loadPercentage = getLoadPercentage(area)
+      const availableSpaces = getAvailableSpaces(area)
 
-        // Calculate occupancy dynamics
-        const loadPercentage = getLoadPercentage(area)
-        const availableSpaces = getAvailableSpaces(area)
+      // Calculate probability of finding parking
+      const probability = Math.max(
+        0,
+        Math.min(100, 105 - loadPercentage + (availableSpaces / area.total_spaces) * 25),
+      )
 
-        // Calculate probability of finding parking
-        const probability = Math.max(
-          0,
-          Math.min(100, 105 - loadPercentage + (availableSpaces / area.total_spaces) * 25),
-        )
+      // Calculate estimated time (distance in km * 10 minutes per km + parking buffer)
+      const estimatedTime = Math.round(distance * 10 + (loadPercentage > 80 ? 7 : loadPercentage > 60 ? 4 : 2))
 
-        // Calculate estimated time (distance in km * 10 minutes per km + parking buffer)
-        const estimatedTime = Math.round(distance * 10 + (loadPercentage > 80 ? 7 : loadPercentage > 60 ? 4 : 2))
+      return {
+        area,
+        nearestEntrance,
+        distance,
+        estimatedTime,
+        probability,
+        loadPercentage,
+        availableSpaces,
+      }
+    })
+
+    // Find min/max for normalization
+    const distances = rawData.map(d => d.distance)
+    const times = rawData.map(d => d.estimatedTime)
+    const minDist = Math.min(...distances)
+    const maxDist = Math.max(...distances)
+    const minTime = Math.min(...times)
+    const maxTime = Math.max(...times)
+    const distRange = maxDist - minDist || 1
+    const timeRange = maxTime - minTime || 1
+
+    // Second pass: calculate normalized scores
+    const recs: Recommendation[] = rawData
+      .map((data) => {
+        // Normalize all factors to 0-1 range
+        const normalizedDistance = (data.distance - minDist) / distRange
+        const normalizedLoad = data.loadPercentage / 100
+        const normalizedTime = (data.estimatedTime - minTime) / timeRange
 
         // Calculate recommendation score (lower is better)
         // Factors: distance (35%), overall load (45%), time (20%)
-        const score = distance * 0.35 + (loadPercentage / 100) * 0.45 + (estimatedTime / 60) * 0.2
+        const score = normalizedDistance * 0.35 + normalizedLoad * 0.45 + normalizedTime * 0.2
 
         return {
-          parkingArea: area,
-          nearestEntrance,
-          distance,
-          estimatedTime,
-          probability,
+          parkingArea: data.area,
+          nearestEntrance: data.nearestEntrance,
+          distance: data.distance,
+          estimatedTime: data.estimatedTime,
+          probability: data.probability,
           score,
-          loadPercentage,
-          availableSpaces,
+          loadPercentage: data.loadPercentage,
+          availableSpaces: data.availableSpaces,
         }
       })
       .sort((a, b) => a.score - b.score) // Sort by score (best first)
@@ -273,7 +304,7 @@ export function RecommendationsContent({ parkingAreas, entrances }: Recommendati
         <CardContent className="space-y-3">
           {recommendations.slice(1, 6).map((rec, index) => {
             return (
-              <div key={rec.parkingArea.id} className="p-4 border rounded-lg hover:bg-muted/50 transition-colors">
+              <div key={rec.parkingArea.id} className="p-4 border rounded-lg hover:bg-muted transition-colors">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center justify-center w-8 h-8 rounded-full bg-muted text-sm font-semibold">

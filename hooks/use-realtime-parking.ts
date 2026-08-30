@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import { createClient } from "@/lib/supabase/client"
 import type { ParkingArea } from "@/lib/types"
 
 export function useRealtimeParkingAreas(initialData: ParkingArea[]) {
   const [parkingAreas, setParkingAreas] = useState<ParkingArea[]>(initialData)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     setParkingAreas(initialData)
@@ -22,8 +22,6 @@ export function useRealtimeParkingAreas(initialData: ParkingArea[]) {
           table: "parking_areas",
         },
         (payload) => {
-          console.log("Real-time update:", payload)
-
           if (payload.eventType === "INSERT") {
             setParkingAreas((current) => [...current, payload.new as ParkingArea])
           } else if (payload.eventType === "UPDATE") {

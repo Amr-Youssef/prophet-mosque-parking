@@ -1,7 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
-import { NavigationBar } from "@/components/navigation-bar"
 import { NotificationsContent } from "@/components/notifications-content"
 import { Bell } from "lucide-react"
+
+// Cache data for 30 seconds
+export const revalidate = 30
 
 export default async function NotificationsPage() {
   const supabase = await createClient()
@@ -31,9 +33,6 @@ export default async function NotificationsPage() {
       <main className="container mx-auto px-4 py-6">
         <NotificationsContent notifications={notifications || []} />
       </main>
-
-      {/* Navigation Bar */}
-      <NavigationBar />
     </div>
   )
 }

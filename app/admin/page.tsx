@@ -1,40 +1,31 @@
 import { createClient } from "@/lib/supabase/server"
-import { NavigationBar } from "@/components/navigation-bar"
 import { AdminDashboardContent } from "@/components/admin-dashboard-content"
 import { Shield } from "lucide-react"
+
+// Cache data for 30 seconds
+export const revalidate = 30
 
 export default async function AdminDashboardPage() {
   const supabase = await createClient()
 
-  // Fetch all parking areas
-  const { data: parkingAreas } = await supabase.from("parking_areas").select("*").order("area_number")
-
-  // Fetch parking history for the last 7 days
+  // Calculate date ranges
   const sevenDaysAgo = new Date()
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
-
-  const { data: weeklyHistory } = await supabase
-    .from("parking_history")
-    .select("*")
-    .gte("recorded_at", sevenDaysAgo.toISOString())
-    .order("recorded_at", { ascending: true })
-
-  // Fetch parking history for the last 24 hours
   const oneDayAgo = new Date()
   oneDayAgo.setDate(oneDayAgo.getDate() - 1)
 
-  const { data: dailyHistory } = await supabase
-    .from("parking_history")
-    .select("*")
-    .gte("recorded_at", oneDayAgo.toISOString())
-    .order("recorded_at", { ascending: true })
+  // Fetch all data in parallel
+  const [areasResult, weeklyResult, dailyResult, notificationsResult] = await Promise.all([
+    supabase.from("parking_areas").select("*").order("area_number"),
+    supabase.from("parking_history").select("*").gte("recorded_at", sevenDaysAgo.toISOString()).order("recorded_at", { ascending: true }),
+    supabase.from("parking_history").select("*").gte("recorded_at", oneDayAgo.toISOString()).order("recorded_at", { ascending: true }),
+    supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(5)
+  ])
 
-  // Fetch recent notifications
-  const { data: notifications } = await supabase
-    .from("notifications")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(5)
+  const parkingAreas = areasResult.data
+  const weeklyHistory = weeklyResult.data
+  const dailyHistory = dailyResult.data
+  const notifications = notificationsResult.data
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -60,9 +51,6 @@ export default async function AdminDashboardPage() {
           notifications={notifications || []}
         />
       </main>
-
-      {/* Navigation Bar */}
-      <NavigationBar />
     </div>
   )
 }

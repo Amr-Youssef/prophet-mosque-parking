@@ -1,20 +1,22 @@
 import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
-import { NavigationBar } from "@/components/navigation-bar"
 import { ParkingDetailsContent } from "@/components/parking-details-content"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
+// Cache data for 30 seconds
+export const revalidate = 30
+
 export default async function ParkingDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
 
-  // Fetch parking area by number
+  // Fetch parking area by unit_code
   const { data: parkingArea } = await supabase
     .from("parking_areas")
     .select("*")
-    .eq("area_number", Number.parseInt(id))
+    .eq("unit_code", id)
     .single()
 
   if (!parkingArea) {
@@ -52,9 +54,6 @@ export default async function ParkingDetailsPage({ params }: { params: Promise<{
       <main className="container mx-auto px-4 py-6">
         <ParkingDetailsContent parkingArea={parkingArea} history={history || []} />
       </main>
-
-      {/* Navigation Bar */}
-      <NavigationBar />
     </div>
   )
 }

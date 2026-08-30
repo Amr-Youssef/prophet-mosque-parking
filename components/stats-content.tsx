@@ -93,7 +93,7 @@ export function StatsContent({ parkingAreas: initialAreas }: StatsContentProps) 
   return (
     <div className="space-y-6">
       {/* Real-time Indicator */}
-      <div className="flex items-center justify-center gap-2 p-3 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+      <div className="flex items-center justify-center gap-2 p-3 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-800">
         <Radio className="h-4 w-4 text-green-600 animate-pulse" />
         <span className="text-sm font-medium text-green-700 dark:text-green-300">
           🔴 الإحصائيات تتحدث لحظياً • Live Statistics
@@ -101,100 +101,142 @@ export function StatsContent({ parkingAreas: initialAreas }: StatsContentProps) 
       </div>
 
       {/* ملخص عام */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Card className="hover:shadow-md transition-shadow">
           <CardContent className="pt-6">
             <div className="text-center">
-              <MapPin className="h-8 w-8 mx-auto mb-2 text-primary" />
-              <div className="text-3xl font-bold">{stats.totalCapacity.toLocaleString()}</div>
-              <div className="text-xs text-muted-foreground mt-1">إجمالي السعة</div>
+              <div className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 rounded-full bg-secondary flex items-center justify-center">
+                 <MapPin className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
+              </div>
+              <div className="text-2xl sm:text-3xl font-bold">{stats.totalCapacity.toLocaleString()}</div>
+              <div className="text-xs sm:text-sm text-muted-foreground mt-1">إجمالي السعة</div>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="hover:shadow-md transition-shadow">
           <CardContent className="pt-6">
             <div className="text-center">
-              <Users className="h-8 w-8 mx-auto mb-2 text-red-500" />
-              <div className="text-3xl font-bold text-red-600">{stats.totalOccupied.toLocaleString()}</div>
-              <div className="text-xs text-muted-foreground mt-1">مشغول حالياً</div>
+              <div className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 rounded-full bg-red-100 flex items-center justify-center">
+                 <Users className="h-5 w-5 sm:h-6 sm:w-6 text-red-600" />
+              </div>
+              <div className="text-2xl sm:text-3xl font-bold text-red-600">{stats.totalOccupied.toLocaleString()}</div>
+              <div className="text-xs sm:text-sm text-muted-foreground mt-1">مشغول حالياً</div>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="hover:shadow-md transition-shadow">
           <CardContent className="pt-6">
             <div className="text-center">
-              <Activity className="h-8 w-8 mx-auto mb-2 text-green-500" />
-              <div className="text-3xl font-bold text-green-600">{stats.totalAvailable.toLocaleString()}</div>
-              <div className="text-xs text-muted-foreground mt-1">متاح الآن</div>
+              <div className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 rounded-full bg-emerald-100 flex items-center justify-center">
+                 <Activity className="h-5 w-5 sm:h-6 sm:w-6 text-emerald-600" />
+              </div>
+              <div className="text-2xl sm:text-3xl font-bold text-emerald-600">{stats.totalAvailable.toLocaleString()}</div>
+              <div className="text-xs sm:text-sm text-muted-foreground mt-1">متاح الآن</div>
             </div>
           </CardContent>
+        </Card>
+
+        <Card className="hover:shadow-md transition-shadow">
+           <CardContent className="pt-6">
+            <div className="text-center">
+               <div className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4 rounded-full bg-blue-100 flex items-center justify-center">
+                 <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
+               </div>
+               <div className="text-2xl sm:text-3xl font-bold text-blue-600">{stats.averageOccupancy.toFixed(0)}%</div>
+               <div className="text-xs sm:text-sm text-muted-foreground mt-1">نسبة الإشغال العامة</div>
+            </div>
+           </CardContent>
         </Card>
       </div>
 
       {/* متوسط الإشغال */}
-      <Card>
-        <CardHeader>
-          <CardTitle>نظرة عامة على الإشغال</CardTitle>
+      <Card className="overflow-hidden">
+        <CardHeader className="bg-muted">
+          <CardTitle className="text-lg">نظرة عامة على الإشغال</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="text-center p-4 bg-muted rounded-lg">
-              <div className="text-4xl font-bold text-primary mb-2">
+        <CardContent className="pt-6">
+          <div className="grid md:grid-cols-3 gap-6 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse">
+            <div className="text-center p-4">
+              <div className="text-5xl font-bold text-primary mb-2 tracking-tight">
                 {stats.averageOccupancy.toFixed(1)}%
               </div>
-              <div className="text-sm text-muted-foreground">متوسط الإشغال الكلي</div>
+              <div className="text-sm font-medium text-muted-foreground">متوسط الإشغال الكلي</div>
+              <div className="mt-4 h-2 w-full bg-secondary rounded-full overflow-hidden">
+                 <div className="h-full bg-primary" style={{width: `${stats.averageOccupancy}%`}} />
+              </div>
             </div>
 
-            <div className="text-center p-4 bg-red-50 dark:bg-red-950/20 rounded-lg">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-red-600" />
-                <span className="text-2xl font-bold text-red-600">{stats.highestOccupancy.percentage.toFixed(1)}%</span>
+            <div className="text-center p-4">
+              <div className="flex flex-col items-center justify-center">
+                 <div className="mb-2 p-2 bg-red-100 rounded-full">
+                    <TrendingUp className="h-6 w-6 text-red-600" />
+                 </div>
+                 <div className="text-sm text-muted-foreground mb-1">أعلى منطقة إشغالاً</div>
+                 <div className="text-3xl font-bold text-foreground">{stats.highestOccupancy.percentage.toFixed(1)}%</div>
+                 <Badge variant="destructive" className="mt-2 text-base px-4 py-1">
+                   {stats.highestOccupancy.area}
+                 </Badge>
               </div>
-              <div className="text-sm text-muted-foreground">أعلى إشغال</div>
-              <Badge variant="destructive" className="mt-2">{stats.highestOccupancy.area}</Badge>
             </div>
 
-            <div className="text-center p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <TrendingDown className="h-5 w-5 text-green-600" />
-                <span className="text-2xl font-bold text-green-600">{stats.lowestOccupancy.percentage.toFixed(1)}%</span>
+            <div className="text-center p-4">
+              <div className="flex flex-col items-center justify-center">
+                 <div className="mb-2 p-2 bg-emerald-100 rounded-full">
+                    <TrendingDown className="h-6 w-6 text-emerald-600" />
+                 </div>
+                 <div className="text-sm text-muted-foreground mb-1">أقل منطقة إشغالاً</div>
+                 <div className="text-3xl font-bold text-foreground">{stats.lowestOccupancy.percentage.toFixed(1)}%</div>
+                 <Badge className="mt-2 bg-emerald-600 hover:bg-emerald-700 text-base px-4 py-1">
+                   {stats.lowestOccupancy.area}
+                 </Badge>
               </div>
-              <div className="text-sm text-muted-foreground">أقل إشغال</div>
-              <Badge className="mt-2 bg-green-600">{stats.lowestOccupancy.area}</Badge>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {/* احصائيات حسب الاتجاه */}
+      <div className="grid lg:grid-cols-2 gap-6">
       <Card>
-        <CardHeader>
-          <CardTitle>التوزيع حسب الاتجاهات</CardTitle>
+        <CardHeader className="bg-muted border-b">
+          <CardTitle className="text-lg">التوزيع حسب الاتجاهات</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid md:grid-cols-2 gap-4">
-            {Object.entries(stats.byDirection).map(([dir, data]: [string, any]) => (
-              <div key={dir} className="p-4 border rounded-lg">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <div className="font-bold text-lg">{data.label}</div>
-                    <div className="text-xs text-muted-foreground">{data.count} وحدة</div>
+        <CardContent className="p-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse">
+            {Object.entries(stats.byDirection).map(([dir, data]: [string, any], index) => (
+              <div key={dir} className={`p-4 sm:p-6 ${index < 2 ? 'sm:border-b' : ''} hover:bg-muted transition-colors`}>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <div className="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center text-primary font-bold">
+                       {data.label.charAt(0)}
+                    </div>
+                    <div>
+                      <div className="font-bold text-base">{data.label}</div>
+                      <div className="text-xs text-muted-foreground">{data.count} وحدة</div>
+                    </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-primary">{data.load}%</div>
-                    <div className="text-xs text-muted-foreground">نسبة الحمل</div>
+                    <div className={`text-xl font-bold ${Number(data.load) > 90 ? 'text-red-600' : 'text-primary'}`}>{data.load}%</div>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="text-center p-2 bg-green-50 dark:bg-green-950/20 rounded">
-                    <div className="font-bold text-green-600">{data.available}</div>
-                    <div className="text-muted-foreground">متاح</div>
+                
+                <div className="h-2 w-full bg-secondary rounded-full mb-4 overflow-hidden">
+                   <div 
+                     className={`h-full rounded-full ${Number(data.load) > 90 ? 'bg-red-500' : 'bg-primary'}`} 
+                     style={{width: `${data.load}%`}} 
+                   />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="flex justify-between items-center p-2 bg-emerald-50 dark:bg-emerald-900 rounded border border-emerald-100 dark:border-emerald-800">
+                    <span className="text-emerald-700 dark:text-emerald-400">متاح</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">{data.available}</span>
                   </div>
-                  <div className="text-center p-2 bg-red-50 dark:bg-red-950/20 rounded">
-                    <div className="font-bold text-red-600">{data.occupied}</div>
-                    <div className="text-muted-foreground">مشغول</div>
+                  <div className="flex justify-between items-center p-2 bg-red-50 dark:bg-red-900 rounded border border-red-100 dark:border-red-800">
+                    <span className="text-red-700 dark:text-red-400">مشغول</span>
+                    <span className="font-bold text-red-700 dark:text-red-400">{data.occupied}</span>
                   </div>
                 </div>
               </div>
@@ -205,44 +247,50 @@ export function StatsContent({ parkingAreas: initialAreas }: StatsContentProps) 
 
       {/* احصائيات حسب المستوى */}
       <Card>
-        <CardHeader>
-          <CardTitle>التوزيع حسب الطوابق</CardTitle>
+        <CardHeader className="bg-muted border-b">
+          <CardTitle className="text-lg">التوزيع حسب الطوابق</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid md:grid-cols-2 gap-4">
+        <CardContent className="p-6 space-y-6">
             {Object.entries(stats.byLevel).map(([level, data]: [string, any]) => (
-              <div key={level} className="p-6 border-2 rounded-lg">
-                <div className="text-center mb-4">
-                  <div className="text-3xl font-bold mb-2">طابق {getArabicLevel(level)}</div>
-                  <div className="text-sm text-muted-foreground">{data.count} وحدة • {data.capacity.toLocaleString()} موقف</div>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm">نسبة الحمل:</span>
-                    <span className="text-xl font-bold text-primary">{data.load}%</span>
+              <div key={level} className="relative">
+                <div className="flex items-end justify-between mb-2">
+                  <div>
+                    <h3 className="text-xl font-bold flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-primary" />
+                      طابق {getArabicLevel(level)}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mr-4 mt-1">
+                      {data.count} وحدة • {data.capacity.toLocaleString()} موقف
+                    </p>
                   </div>
-                  <div className="w-full bg-secondary rounded-full h-3">
+                  <div className="text-right">
+                    <span className="text-2xl font-bold font-mono">{data.load}%</span>
+                    <span className="text-xs text-muted-foreground block">نسبة الإشغال</span>
+                  </div>
+                </div>
+                
+                <div className="w-full bg-secondary rounded-full h-4 overflow-hidden mb-3">
                     <div 
-                      className="h-full bg-primary rounded-full transition-all"
+                      className={`h-full rounded-full transition-all ${Number(data.load) > 85 ? 'bg-gradient-to-l from-red-500 to-orange-500' : 'bg-gradient-to-l from-emerald-500 to-teal-500'}`}
                       style={{ width: `${data.load}%` }}
                     />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 mt-4 text-xs">
-                    <div className="text-center">
-                      <div className="font-bold text-green-600">{data.available}</div>
-                      <div className="text-muted-foreground">متاح</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="font-bold text-red-600">{data.occupied}</div>
-                      <div className="text-muted-foreground">مشغول</div>
-                    </div>
-                  </div>
+                </div>
+                
+                <div className="flex gap-4 text-sm px-1">
+                   <div className="flex items-center gap-1.5 text-emerald-600">
+                      <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      <span className="font-bold">{data.available}</span> متاح
+                   </div>
+                   <div className="flex items-center gap-1.5 text-red-600">
+                      <div className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                      <span className="font-bold">{data.occupied}</span> مشغول
+                   </div>
                 </div>
               </div>
             ))}
-          </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   )
 }

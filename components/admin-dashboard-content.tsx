@@ -206,7 +206,7 @@ export function AdminDashboardContent({
                 return (
                   <div
                     key={area.id}
-                    className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-950/20 rounded-lg"
+                    className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900 rounded-lg"
                   >
                     <div className="flex items-center gap-3">
                       <Badge variant="destructive">موقف {getArabicUnitCode(area.unit_code)}</Badge>
@@ -359,7 +359,7 @@ export function AdminDashboardContent({
                   const availableSpaces = getAvailableSpaces(area)
 
                   return (
-                    <tr key={area.id} className="border-b hover:bg-muted/50">
+                    <tr key={area.id} className="border-b hover:bg-muted">
                       <td className="p-3 text-sm font-semibold whitespace-nowrap">{getArabicUnitCode(area.unit_code)}</td>
                       <td className="p-3 text-sm whitespace-nowrap">{area.area_number}</td>
                       <td className="p-3 text-sm whitespace-nowrap">{getArabicLevel(area.level)}</td>

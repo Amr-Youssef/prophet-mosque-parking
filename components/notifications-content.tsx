@@ -56,7 +56,12 @@ export function NotificationsContent({ notifications: initialNotifications }: No
     const supabase = createClient()
 
     try {
-      await supabase.from("notifications").update({ is_read: true }).eq("id", id)
+      const { error } = await supabase.from("notifications").update({ is_read: true }).eq("id", id)
+
+      if (error) {
+        console.error("Error marking notification as read:", error)
+        return
+      }
 
       setNotifications((prev) => prev.map((notif) => (notif.id === id ? { ...notif, is_read: true } : notif)))
     } catch (error) {
@@ -70,7 +75,12 @@ export function NotificationsContent({ notifications: initialNotifications }: No
     const supabase = createClient()
 
     try {
-      await supabase.from("notifications").update({ is_read: true }).eq("is_read", false)
+      const { error } = await supabase.from("notifications").update({ is_read: true }).eq("is_read", false)
+
+      if (error) {
+        console.error("Error marking all notifications as read:", error)
+        return
+      }
 
       setNotifications((prev) => prev.map((notif) => ({ ...notif, is_read: true })))
     } catch (error) {
