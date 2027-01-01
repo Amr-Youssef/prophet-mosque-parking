@@ -6,10 +6,17 @@ import type { ParkingArea } from "@/lib/types"
 
 export function useRealtimeParkingAreas(initialData: ParkingArea[]) {
   const [parkingAreas, setParkingAreas] = useState<ParkingArea[]>(initialData)
-  const supabase = useMemo(() => createClient(), [])
+  const supabase = useMemo(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    if (!url || !key || url.includes("placeholder") || url === "your_supabase_project_url" || key === "your_supabase_anon_key") return null
+    try { return createClient() } catch { return null }
+  }, [])
 
   useEffect(() => {
     setParkingAreas(initialData)
+
+    if (!supabase) return
 
     // Subscribe to real-time changes
     const channel = supabase
