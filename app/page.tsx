@@ -2,7 +2,8 @@ import { createClient } from "@/lib/supabase/server"
 import { ParkingMapClient } from "@/components/parking-map-client"
 import { CurrentTime } from "@/components/current-time"
 import Image from "next/image"
-import { AlertCircle, Link2, FileText } from "lucide-react"
+import Link from "next/link"
+import { AlertCircle, ArrowLeft, MapPin } from "lucide-react"
 
 // Cache data for 30 seconds
 export const revalidate = 30
@@ -39,66 +40,33 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-16 sm:pb-20">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-card border-b shadow-sm">
-        <div className="container mx-auto px-3 sm:px-4 py-2.5 sm:py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Image 
-                src="/images/company-logo.svg" 
-                alt="شعار الشركة" 
-                width={56} 
-                height={56} 
-                className="h-10 sm:h-14 w-auto" 
-              />
+    <div className="min-h-screen bg-[#f4f6f2] pb-24 text-[#18372f]">
+      <header className="border-b border-[#dce4df] bg-white">
+        <div className="mx-auto flex max-w-[1540px] items-center justify-between gap-4 px-4 py-3 sm:px-8">
+          <div className="flex items-center gap-3">
+            <Image src="/images/company-logo.svg" alt="شعار المنصة" width={48} height={48} className="h-11 w-auto" />
+            <div className="border-r border-[#e0e7e1] pr-3">
+              <p className="font-bold text-[#173f35]">مواقف المسجد النبوي</p>
+              <p className="text-xs text-slate-500">دليل المواقف</p>
             </div>
-            <CurrentTime />
           </div>
+          <CurrentTime />
         </div>
       </header>
-
-      {/* Main Content */}
-      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6">
+      <main className="mx-auto max-w-[1540px] px-3 py-5 sm:px-8 sm:py-7">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-[#497563]"><MapPin size={15} /> المدينة المنورة</p>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-[32px]">دليلك إلى المواقف</h1>
+          </div>
+          <Link href="/recommendations" className="hidden items-center gap-2 rounded-xl border border-[#c7d9cf] bg-white px-4 py-2.5 text-sm font-bold text-[#147d64] hover:bg-[#eaf5ee] sm:flex">اعثر على موقف مناسب <ArrowLeft size={17}/></Link>
+        </div>
         {!isConfigured && (
-          <div className="mb-4 sm:mb-6 rounded-lg border-2 border-amber-500 bg-amber-50 dark:bg-amber-900 p-4 sm:p-6">
-            <div className="flex items-start gap-3 sm:gap-4">
-              <AlertCircle className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600 flex-shrink-0 mt-1" />
-              <div className="flex-1">
-                <h3 className="text-base sm:text-lg font-bold text-amber-900 dark:text-amber-100 mb-2 flex items-center gap-2">
-                  <Link2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                  المشروع غير متصل بقاعدة البيانات
-                </h3>
-                <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200 mb-3 sm:mb-4">
-                  لعرض البيانات الحقيقية، تحتاج إلى ربط المشروع بـ Supabase:
-                </p>
-                <ol className="text-xs sm:text-sm text-amber-800 dark:text-amber-200 space-y-2 mr-4">
-                  <li className="list-decimal">
-                    افتح <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" className="underline font-semibold">لوحة تحكم Supabase</a> وأنشئ مشروع جديد
-                  </li>
-                  <li className="list-decimal">
-                    من <strong>Settings → API</strong>، انسخ Project URL و anon key
-                  </li>
-                  <li className="list-decimal">
-                    ضعهم في ملف <code className="bg-amber-100 dark:bg-amber-900 px-2 py-1 rounded text-[11px]">.env.local</code>
-                  </li>
-                  <li className="list-decimal">
-                    شغّل سكريبت قاعدة البيانات من <code className="bg-amber-100 dark:bg-amber-900 px-2 py-1 rounded text-[11px]">scripts/001_create_parking_tables.sql</code>
-                  </li>
-                  <li className="list-decimal">
-                    أعد تشغيل المشروع
-                  </li>
-                </ol>
-                <p className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-300 mt-3 sm:mt-4 flex items-center gap-1">
-                  <FileText className="h-3 w-3 sm:h-4 sm:w-4" />
-                  للتفاصيل الكاملة، راجع ملف <strong>DATABASE_SETUP.md</strong> أو <strong>QUICKSTART.md</strong>
-                </p>
-              </div>
-            </div>
+          <div role="status" className="mb-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <AlertCircle className="size-5 shrink-0" /> قاعدة البيانات غير متصلة؛ لا يمكن عرض بيانات الإشغال. أعد ضبط إعدادات Supabase.
           </div>
         )}
-        
-        <ParkingMapClient parkingAreas={parkingAreas || []} entrances={entrances || []} />
+        <ParkingMapClient parkingAreas={parkingAreas} entrances={entrances} />
       </main>
     </div>
   )
