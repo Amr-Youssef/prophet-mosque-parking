@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button"
 import type { ParkingArea } from "@/lib/types"
 import { getOccupancyColor, getOccupancyStatus, getAvailableSpaces, getLoadPercentage, getArabicUnitCode, getArabicLevel } from "@/lib/types"
-import { MapPin, Navigation, Clock, TrendingUp } from "lucide-react"
+import { MapPin, Navigation, TrendingUp } from "lucide-react"
 import Link from "next/link"
 
 interface ParkingDetailsDialogProps {
@@ -21,10 +21,12 @@ export function ParkingDetailsDialog({ area, open, onOpenChange }: ParkingDetail
   const status = getOccupancyStatus(loadPercentage)
   const availableSpaces = getAvailableSpaces(area)
 
+  const validCoordinates = area.latitude != null && area.longitude != null && area.latitude !== "" && area.longitude !== "" && Number.isFinite(Number(area.latitude)) && Number.isFinite(Number(area.longitude)) && Math.abs(Number(area.latitude)) <= 90 && Math.abs(Number(area.longitude)) <= 180
+
   const statusText = {
     available: "متاح",
     moderate: "متوسط الازدحام",
-    full: "ممتلئ",
+    full: "إشغال مرتفع",
   }
 
   return (
@@ -76,10 +78,6 @@ export function ParkingDetailsDialog({ area, open, onOpenChange }: ParkingDetail
           {/* Quick Info */}
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2 text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              <span>الوقت المتوقع للوصول: 5-8 دقائق</span>
-            </div>
-            <div className="flex items-center gap-2 text-muted-foreground">
               <MapPin className="h-4 w-4" />
               <span>الاتجاه: {area.direction_ar}</span>
             </div>
@@ -97,10 +95,11 @@ export function ParkingDetailsDialog({ area, open, onOpenChange }: ParkingDetail
                 عرض التفاصيل
               </Link>
             </Button>
-            <Button variant="outline" className="flex-1 bg-transparent">
-              <MapPin className="ml-2 h-4 w-4" />
-              التنقل
-            </Button>
+            {validCoordinates && <Button asChild variant="outline" className="flex-1 bg-transparent">
+              <a href={`https://www.google.com/maps/search/?api=1&query=${area.latitude},${area.longitude}`} target="_blank" rel="noopener noreferrer">
+                <MapPin className="ml-2 h-4 w-4" /> فتح الموقع
+              </a>
+            </Button>}
           </div>
         </div>
       </DialogContent>
