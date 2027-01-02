@@ -21,8 +21,6 @@ export function ParkingDetailsDialog({ area, open, onOpenChange }: ParkingDetail
   const status = getOccupancyStatus(loadPercentage)
   const availableSpaces = getAvailableSpaces(area)
 
-  const validCoordinates = area.latitude != null && area.longitude != null && area.latitude !== "" && area.longitude !== "" && Number.isFinite(Number(area.latitude)) && Number.isFinite(Number(area.longitude)) && Math.abs(Number(area.latitude)) <= 90 && Math.abs(Number(area.longitude)) <= 180
-
   const statusText = {
     available: "متاح",
     moderate: "متوسط الازدحام",
@@ -95,11 +93,6 @@ export function ParkingDetailsDialog({ area, open, onOpenChange }: ParkingDetail
                 عرض التفاصيل
               </Link>
             </Button>
-            {validCoordinates && <Button asChild variant="outline" className="flex-1 bg-transparent">
-              <a href={`https://www.google.com/maps/search/?api=1&query=${area.latitude},${area.longitude}`} target="_blank" rel="noopener noreferrer">
-                <MapPin className="ml-2 h-4 w-4" /> فتح الموقع
-              </a>
-            </Button>}
           </div>
         </div>
       </DialogContent>
