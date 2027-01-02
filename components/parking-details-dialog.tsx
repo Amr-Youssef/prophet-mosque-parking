@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button"
 import type { ParkingArea } from "@/lib/types"
 import { getOccupancyColor, getOccupancyStatus, getAvailableSpaces, getLoadPercentage, getArabicUnitCode, getArabicLevel } from "@/lib/types"
-import { MapPin, Navigation, Clock, TrendingUp } from "lucide-react"
+import { MapPin, Navigation, TrendingUp } from "lucide-react"
 import Link from "next/link"
 
 interface ParkingDetailsDialogProps {
@@ -24,7 +24,7 @@ export function ParkingDetailsDialog({ area, open, onOpenChange }: ParkingDetail
   const statusText = {
     available: "متاح",
     moderate: "متوسط الازدحام",
-    full: "ممتلئ",
+    full: "إشغال مرتفع",
   }
 
   return (
@@ -76,10 +76,6 @@ export function ParkingDetailsDialog({ area, open, onOpenChange }: ParkingDetail
           {/* Quick Info */}
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2 text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              <span>الوقت المتوقع للوصول: 5-8 دقائق</span>
-            </div>
-            <div className="flex items-center gap-2 text-muted-foreground">
               <MapPin className="h-4 w-4" />
               <span>الاتجاه: {area.direction_ar}</span>
             </div>
@@ -96,10 +92,6 @@ export function ParkingDetailsDialog({ area, open, onOpenChange }: ParkingDetail
                 <Navigation className="ml-2 h-4 w-4" />
                 عرض التفاصيل
               </Link>
-            </Button>
-            <Button variant="outline" className="flex-1 bg-transparent">
-              <MapPin className="ml-2 h-4 w-4" />
-              التنقل
             </Button>
           </div>
         </div>

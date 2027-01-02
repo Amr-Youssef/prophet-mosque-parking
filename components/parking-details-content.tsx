@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import type { ParkingArea, ParkingHistory } from "@/lib/types"
 import { getOccupancyColor, getOccupancyStatus, getAvailableSpaces, getLoadPercentage, getArabicUnitCode, getArabicLevel } from "@/lib/types"
-import { MapPin, Navigation, Clock, AlertCircle, Lightbulb, BarChart3, Activity } from "lucide-react"
+import { MapPin, Clock, AlertCircle, Lightbulb, BarChart3, Activity } from "lucide-react"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
 interface ParkingDetailsContentProps {
@@ -17,11 +17,6 @@ export function ParkingDetailsContent({ parkingArea, history }: ParkingDetailsCo
   const colorClass = getOccupancyColor(loadPercentage)
   const status = getOccupancyStatus(loadPercentage)
   const availableSpaces = getAvailableSpaces(parkingArea)
-  const latitudeValue =
-    typeof parkingArea.latitude === "string" ? Number(parkingArea.latitude) : parkingArea.latitude
-  const longitudeValue =
-    typeof parkingArea.longitude === "string" ? Number(parkingArea.longitude) : parkingArea.longitude
-
   const statusText = {
     available: "متاح",
     moderate: "متوسط الازدحام",
@@ -182,17 +177,12 @@ export function ParkingDetailsContent({ parkingArea, history }: ParkingDetailsCo
         </CardContent>
       </Card>
 
-      {/* Action Buttons */}
-      <div className="grid grid-cols-2 gap-4">
-        <Button className="w-full" size="lg">
-          <Navigation className="ml-2 h-5 w-5" />
-          التنقل إلى الموقف
-        </Button>
-        <Button variant="outline" className="w-full bg-transparent" size="lg">
+      <Button asChild className="w-full" size="lg">
+        <a href={`/?unit=${encodeURIComponent(parkingArea.unit_code)}`}>
           <MapPin className="ml-2 h-5 w-5" />
-          عرض على الخريطة
-        </Button>
-      </div>
+          فتح مخطط الطابق
+        </a>
+      </Button>
 
       {/* Location Info */}
       <Card>
@@ -204,12 +194,6 @@ export function ParkingDetailsContent({ parkingArea, history }: ParkingDetailsCo
               <div className="text-sm text-muted-foreground">
                 طابق {getArabicLevel(parkingArea.level)} - موقف رقم {parkingArea.area_number} ({getArabicUnitCode(parkingArea.unit_code)})
               </div>
-              <div className="text-xs text-muted-foreground">الاتجاه: {parkingArea.direction_ar}</div>
-              {latitudeValue && longitudeValue && (
-                <div className="text-xs text-muted-foreground">
-                  {latitudeValue.toFixed(6)}, {longitudeValue.toFixed(6)}
-                </div>
-              )}
             </div>
           </div>
         </CardContent>
