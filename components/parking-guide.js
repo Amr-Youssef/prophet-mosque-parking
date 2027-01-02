@@ -1,6 +1,13 @@
 // Local plan coordinates follow the supplied upper and lower views independently.
-// Only the selected 12B marker was labelled. An unlabelled bay is never assigned
-// an operational code by its index or by geographic proximity.
+// Owner-provided unit assignments, in physical drawing order (independent of RTL).
+// Horizontal bands run left to right. Side bands run from top to bottom.
+// B12 is a separate reference point from the original lower-level screenshot.
+const units = {
+  A: {top:['A8','A9','A10','A11'], bottom:['A4','A3','A2','A1'], left:['A7','A6','A5']},
+  B: {top:['B8','B9','B10','B11'], bottom:['B4','B3','B2','B1'], left:['B7','B6','B5'], right:['B13']}
+}
+const sides={top:'أعلى الرسم',bottom:'أسفل الرسم',left:'يسار الرسم',right:'يمين الرسم'}
+const place=z=>z.side==='right'?'يمين الرسم، أسفل موقف ١٢ ب':sides[z.side]+'، '+(z.side==='left'?'من الأعلى':'من اليسار')+'، الصف '+arabic(z.index+1)
 const plans = {
   A: {
     bounds: [0, 5, 594, 525],
@@ -82,11 +89,11 @@ function drawPlan(level){
     ${repeat(2,i=>repeat(2,j=>`<g transform="translate(${u*(j?.54:.12)} ${v*(i?.772:.048)})">${rect(0,0,u*.34,v*.18,'#f6f7f3',.35)}${path('M1 '+v*.14+'h1v-2h1v-2h1','#598373',.6)}</g>`))}</g>`
   }
   // The visible dividers and columns are plan details, not individual stall counts.
-  const bay=(x,y,w,h,vertical,group,rows=3)=>{
-    const key=level+'-'+group+'-'+zones.length
-    zones.push({key,x:x+w/2,y:y+h/2,group,w,h})
+  const bay=(x,y,w,h,vertical,side,index,rows=3)=>{
+    const code=units[level][side][index]
+    zones.push({code,side,index,x:x+w/2,y:y+h/2,w,h})
     const u=vertical?h:w,v=vertical?w:h
-    drawing+=`<g class="bay" data-key="${key}" tabindex="0" role="button" aria-label="قسم وقوف، ${group}" transform="translate(${x} ${y})${vertical?' translate('+w+' 0) rotate(90)':''}">
+    drawing+=`<g class="bay" data-code="${code}" aria-hidden="true" transform="translate(${x} ${y})${vertical?' translate('+w+' 0) rotate(90)':''}">
       <rect class="area" width="${u}" height="${v}" rx="1.4"/>
       ${repeat(rows,i=>{
         const a=u*.14,b=u*.86, yy=v*(i+1)/(rows+1)
@@ -99,17 +106,17 @@ function drawPlan(level){
     for(let i=0;i<count;i++){
       const a=x+step*i
       core(a,y,w,h)
-      if(i+1<count)bay(a+w,y,step-w,h,false,j?'الشريط السفلي':'الشريط العلوي')
+      if(i+1<count)bay(a+w,y,step-w,h,false,j?'bottom':'top',i)
     }
   })
   const [x,y,step,w,h]=p.side
   for(let i=0;i<4;i++){
     core(x,y+step*i,w,h)
-    if(i!==3)bay(x,y+step*i+h,w,step-h,true,'الجناح الأيسر')
+    if(i!==3)bay(x,y+step*i+h,w,step-h,true,'left',i)
   }
   if(lower){
     drawing+=path('M526 622H584V838H526V622M545 622V636M565 622V636',wall,2)
-    bay(526,692,57,71,true,'الجناح الأيمن')
+    bay(526,692,57,71,true,'right',0)
     drawing+=rect(87,619,27,64,'#a2beaf')+rect(95,643,7,29,'#fafbf6')
   }else{
     drawing+=rect(27,35,30,71,'#a2beaf')+rect(34,59,5,32,'#f4fcf5')+rect(45,42,5,49,'#f4fcf5')
@@ -129,6 +136,12 @@ function drawPlan(level){
   return {drawing,zones,services}
 }
 const css=`
+#copyLinks{color:#fff;background:#105e50;font-size:.9rem;min-height:42px;padding:7px 14px}
+#copyResult{padding:12px 3vw;background:#e2f2eb;border-bottom:1px solid #b7d5c7}
+#copyResult .line{justify-content:space-between;max-width:1580px;margin:auto}
+#linkText{width:100%;margin-top:10px;padding:10px;direction:rtl;font:inherit;border-radius:10px;border:1px solid #9bbeb3}
+@media(max-width:600px){.head{flex-wrap:wrap}.head .badge{order:3}#copyLinks{font-size:.86rem;padding:6px 9px}}
+
 :host{display:block;direction:rtl;color:#153d37;font:inherit;--green:#105e50;--ink:#123b34;--line:#dce6e2;--muted:#536e67;--gold:#cfa568}
 *{box-sizing:border-box}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:white;border:1px solid var(--line);border-radius:10px;font-weight:600;padding:10px 13px;font-size:.9rem;transition:background .15s}
 button:hover,.row:hover{background:#ecf5f0}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,.stage:focus-visible{outline:3px solid #c59347;outline-offset:2px}
@@ -160,7 +173,11 @@ a{color:var(--green);font-weight:600}h1,h2,h3,p{margin:0}svg{display:block;flex:
 .floaters .pin{border:2px solid white;background:#104e43;color:white;border-radius:10px;padding:4px 10px;box-shadow:0 3px 9px #1a433c46;z-index:2;font-size:1rem;gap:5px;transform:translate(-50%,calc(-100% - 9px))}
 .pin:after{content:"";position:absolute;left:calc(50% - 4px);bottom:-6px;width:9px;height:9px;background:inherit;transform:rotate(45deg);border-right:2px solid white;border-bottom:2px solid white}
 .pin:before{content:"";position:absolute;left:calc(50% - 4px);bottom:-15px;width:6px;height:6px;background:#124e43;box-shadow:0 0 0 3px #fff;border:1px solid #fff;border-radius:50%}
-.floaters .assigned{background:#785623}.floaters .pin[aria-pressed=true]{outline:3px solid #d2ad69}
+.floaters .unit{direction:ltr;z-index:1;min-width:var(--label-w);height:var(--label-h);font:bold var(--label-text)/1 Arial,sans-serif;letter-spacing:.01em;background:#124e43;color:white;border:1.5px solid white;border-radius:8px;box-shadow:0 2px 5px #153c322e}
+.floaters .unit:hover,.floaters .unit:focus-visible{background:#247664}
+.floaters .unit[aria-pressed=true]{background:#ffe0a1;color:#403010;border-color:#a87523}
+.floaters .facility{width:var(--service);height:var(--service)}.floaters .facility svg{width:73%;height:73%}
+.floaters .pin[aria-pressed=true]{outline:3px solid #d2ad69}
 .zoom{position:absolute;bottom:17px;left:15px;display:grid;gap:5px;box-shadow:0 3px 10px #19372c10}.zoom button{width:42px;height:42px;padding:0}
 .legend{border-top:1px solid var(--line);padding:13px 18px;gap:18px;flex-wrap:wrap;font-size:.85rem;color:#425f57}
 .key{gap:6px}.swatch{height:13px;width:18px;border-radius:3px;border:1px solid #86b0a1;background:#d5eae4}.service{background:#a1bfae;border-color:#8aaf9c}
@@ -168,7 +185,6 @@ a{color:var(--green);font-weight:600}h1,h2,h3,p{margin:0}svg{display:block;flex:
 .details{background:#103f37;color:#fff;padding:20px 21px;position:relative;overflow:auto;flex-shrink:0;max-height:53%}
 .details .eyebrow{color:#eed39e;font-size:.87rem;display:flex;gap:7px;align-items:center}.details h2{font-size:1.5rem;margin:6px 0}.details p{font-size:.92rem;line-height:1.75;color:#dfede8}.details .line{justify-content:space-between}.details .dismiss{padding:5px;background:#ffffff16;border:0;color:white}.details a{color:#fff;font-size:.9rem}
 .details .measure{display:flex;align-items:baseline;gap:7px;color:#d5e9e3;font-size:.9rem}.measure strong{font-size:1.55rem;color:white}
-.details .bind{display:flex;gap:7px;margin:10px 0 4px}.bind select{color:#173e36;background:white;min-width:0;flex:1;border:0;border-radius:8px;padding:7px}.details .save{border:1px solid #cfbb8f;background:#f4dfb7;color:#3b311e}.details .unlink{font-size:.85rem;padding:5px 12px;margin-top:8px}
 .panel{padding:18px 17px 12px}.panel h3{font-size:1.07rem}.listhead{justify-content:space-between}
 .search{display:flex;gap:8px;align-items:center;padding:9px 12px;border:1px solid #d4e0db;border-radius:11px;margin:12px 0;color:#58736a}
 .search input{width:100%;min-width:0;background:none;border:0;outline:none;font-size:.94rem}.search:focus-within{border-color:#125e50}
@@ -184,7 +200,7 @@ a{color:var(--green);font-weight:600}h1,h2,h3,p{margin:0}svg{display:block;flex:
 .wide{position:fixed;inset:0;z-index:1000;background:#f3f6f5;grid-template-columns:1fr;max-width:none;padding:6px}.wide .board{height:calc(100dvh - 12px)!important}.wide .side{display:none}
 .mini{display:none}.wide .mini{display:block;direction:rtl;position:absolute;bottom:12px;right:12px;background:white;border-radius:10px;padding:10px 14px;font-size:.9rem;max-width:72%;pointer-events:none}
 @media(max-width:1120px){.workspace{padding:13px;gap:12px;grid-template-columns:290px minmax(0,1fr)}.wide{grid-template-columns:1fr;padding:6px}.tools{padding:11px 12px;gap:7px}.switch button{padding:7px 11px}.actions button{padding:8px}.legend{gap:10px;padding:10px}.legend .note{margin:0}}
-@media(max-width:850px){.head{padding:12px 14px;gap:8px}.brand h1{font-size:1.04rem}.brandmark{width:37px;height:41px}.brand{gap:9px}.city{font-size:.75rem}.badge{font-size:.75rem;padding:5px 8px}.workspace{grid-template-columns:1fr;padding:10px;gap:10px}.board{grid-row:1}.board,.side{border-radius:16px}.board,.app .board{height:auto}.stage{flex:none;height:clamp(328px,87vw,68dvh)}.side,.app .side{max-height:none}.details{max-height:none;padding:16px 18px}.details h2{font-size:1.24rem;margin:4px 0}.details p{font-size:.86rem}.list{max-height:370px}.legend{font-size:.77rem;gap:8px 12px}.legend .note{font-size:.74rem}.zoom{bottom:8px;left:8px;display:flex;gap:3px}.zoom button{width:35px;height:35px;border-radius:8px}.wide{padding:6px}.wide .stage{flex:1;height:auto}.wide .mini{bottom:52px}.floaters .facility{width:19px;height:20px;border-radius:5px}.facility svg{width:14px;height:14px}.floaters .pin{font-size:.83rem;padding:3px 7px}}
+@media(max-width:850px){.head{padding:12px 14px;gap:8px}.brand h1{font-size:1.04rem}.brandmark{width:37px;height:41px}.brand{gap:9px}.city{font-size:.75rem}.badge{font-size:.75rem;padding:5px 8px}.workspace{grid-template-columns:1fr;padding:10px;gap:10px}.board{grid-row:1}.board,.side{border-radius:16px}.board,.app .board{height:auto}.stage{flex:none;height:clamp(328px,87vw,68dvh)}.side,.app .side{max-height:none}.details{max-height:none;padding:16px 18px}.details h2{font-size:1.24rem;margin:4px 0}.details p{font-size:.86rem}.list{max-height:370px}.legend{font-size:.77rem;gap:8px 12px}.legend .note{font-size:.74rem}.zoom{bottom:8px;left:8px;display:flex;gap:3px}.zoom button{width:35px;height:35px;border-radius:8px}.wide{padding:6px}.wide .stage{flex:1;height:auto}.wide .mini{bottom:52px}.floaters .facility{border-radius:5px}.floaters .pin{font-size:.83rem;padding:3px 7px}}
 @media(max-width:550px){.switch{width:100%}.switch button{flex:1;min-height:37px;font-size:.87rem}.actions{width:100%;justify-content:space-between}.actions button{font-size:.81rem;min-height:36px;padding:6px 9px}.actions button:first-child,.actions button:nth-child(2){flex:1}.tools{padding:9px}.stage{height:calc(86vw + 29px)}.head .badge{max-width:104px;text-align:center}.head a{font-size:.8rem}.brand h1{font-size:.98rem}.legend .note{width:100%}}
 `
 const brand=`<svg class="brandmark" viewBox="0 0 46 52" aria-hidden="true">
@@ -192,14 +208,26 @@ const brand=`<svg class="brandmark" viewBox="0 0 46 52" aria-hidden="true">
 <path d="M8 42h30M11 38V20m-2 0h4l-2-7zm22 18V20m-2 0h4l-2-7z" stroke="#e5c58c" fill="none" stroke-width="1.5"/>
 <path d="M15 35V28Q14 23 23 18Q32 23 31 28V35M23 18v-4M15 30H31" fill="none" stroke="white" stroke-width="1.65"/></svg>`
 
+
+function fixedPlan(models){
+  return ['A','B'].map(floor=>{
+    const lines=models[floor].zones.map(z=>place(z)+' ← '+z.code)
+    if(floor==='B')lines.push('أعلى الجناح الأيمن عند الخدمات ← B12')
+    return (floor==='A'?'المواقف العلوية':'المواقف السفلية')+'\n'+lines.join('\n')
+  }).join('\n\n')
+}
+
 /** Mount the same renderer on the preview and inside the Next.js client. */
 export function createGuide(host,demo=false){
   const root=host.shadowRoot||host.attachShadow({mode:'open'})
   root.innerHTML=`<style>${css}</style><div class="page ${demo?'':'app'}" dir="rtl" lang="ar">
     <header class="top"><div class="head">
       <div class="brand">${brand}<div><h1>مواقف المسجد النبوي</h1><div class="city">المدينة المنورة</div></div></div>
-      ${demo?'<span class="badge">إشغال تجريبي</span>':'<a href="/recommendations">التوصيات</a>'}
+      ${demo?'<span class="badge">إشغال تجريبي</span><button id="copyLinks">نسخ التحديدات</button>':'<a href="/recommendations">التوصيات</a>'}
     </div></header>
+    <section hidden id="copyResult"><div class="line"><span id="linkStatus" role="status"></span><button id="closeCopy" aria-label="إغلاق الرسالة">×</button></div>
+      <textarea hidden readonly id="linkText" rows="7" aria-label="نص التحديدات"></textarea>
+    </section>
     <section class="workspace">
       <div class="side">
         <section class="details" aria-label="تفاصيل الاختيار" aria-live="polite"></section>
@@ -209,7 +237,7 @@ export function createGuide(host,demo=false){
           <div class="modes">${['الكل','متاح بكثرة','متوسط','مرتفع'].map((v,i)=>`<button data-mode="${i}" aria-pressed="${!i}">${v}</button>`).join('')}</div>
         </div>
         <div class="list"></div>
-        <div class="hint">يعرض السجل أرقام النظام. تظهر على الرسم الأرقام المطابقة فقط.</div>
+        <div class="hint">اختر رقم الموقف من السجل لتكبير موقعه على المخطط.</div>
       </div>
       <div class="board">
         <div class="tools">
@@ -234,7 +262,7 @@ export function createGuide(host,demo=false){
         </div>
         <div class="legend">
           <span class="key"><i class="swatch"></i>صفوف الوقوف</span><span class="key"><i class="swatch service"></i>مرافق الخدمات</span>
-          <span class="key">${icon('pin',16)} نقطة مطابقة</span>
+          <span class="key">${icon('pin',16)} موقع من لقطة الهيئة</span>
           <span class="note">رسم إرشادي من لقطات الهيئة · مواقع الخدمات تقريبية</span>
         </div>
       </div>
@@ -242,18 +270,24 @@ export function createGuide(host,demo=false){
   const $=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)]
   const stage=$('.stage'),svg=$('.plan'),overlay=$('.floaters'),workspace=$('.workspace')
   const models={A:drawPlan('A'),B:drawPlan('B')}
-  let level='B',rows=[],mode=0,layer='wc',selection={code:'B12'},draft='',storageError=false
-  const key='nabawi-plan-links-v1'+(demo?'-preview':'')
-  let links={}
-  try{
-    const saved=JSON.parse(localStorage.getItem(key)||'{}')
-    for(const [id,code] of Object.entries(saved)){
-      if(typeof code==='string' && /^[AB][1-9]\d{0,2}$/.test(code) && id.startsWith(code[0]+'-')&&code!=='B12'&&models[code[0]].zones.some(z=>z.key===id)&&!Object.values(links).includes(code))links[id]=code
+  let level='A',rows=[],mode=0,layer='wc',selection={}
+  const copyButton=$('#copyLinks')
+  if(copyButton)copyButton.onclick=async()=>{
+    const message=fixedPlan(models)
+    const result=$('#copyResult'), field=$('#linkText'), status=$('#linkStatus')
+    result.hidden=false
+    field.hidden=true
+    try{
+      await navigator.clipboard.writeText(message)
+      status.textContent='تم نسخ مواقع المواقف في الطابقين.'
+    }catch{
+      status.textContent='يمكنك نسخ المواقع من النص المحدد.'
+      field.value=message;field.hidden=false;field.focus();field.select()
     }
-  }catch{storageError=true}
-  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(links))}catch{storageError=true}}
-  const known=c=>c==='B12'||Object.values(links).includes(c)
-  const zoneFor=c=>models[level].zones.find(z=>links[z.key]===c)
+  }
+  $('#closeCopy').onclick=()=>{$('#copyResult').hidden=true;copyButton.focus()}
+  const zoneFor=c=>models[level].zones.find(z=>z.code===c)
+  const known=c=>Boolean(coord(c))
   const rowFor=c=>rows.find(a=>a.unit_code===c)
   const coord=c=>c==='B12'&&level==='B'?{x:plans.B.pin[0],y:plans.B.pin[1]}:zoneFor(c)
   const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on))
@@ -271,6 +305,11 @@ export function createGuide(host,demo=false){
     const small=w<600, bottom=small?43:10, top=level==='B'?Math.max(10,48-60*w/bw):10
     base=Math.min((w-(small?32:65))/bw,(h-top-bottom)/bh)
     const scale=base*zoom
+    const size=(name,n)=>overlay.style.setProperty(name,n+'px')
+    size('--label-w',Math.min(48,Math.max(26,scale*51)))
+    size('--label-h',Math.min(32,Math.max(19,scale*41)))
+    size('--label-text',Math.min(16,Math.max(11,scale*22)))
+    size('--service',Math.min(25,Math.max(12,scale*30)))
     const limitX=Math.max(0,(bw*scale-w)/2)+w*.24,limitY=Math.max(0,(bh*scale-h)/2)+h*.24
     dx=Math.max(-limitX,Math.min(limitX,dx));dy=Math.max(-limitY,Math.min(limitY,dy))
     centerX=w/2+dx;centerY=(h+top-bottom)/2+dy
@@ -309,13 +348,12 @@ export function createGuide(host,demo=false){
       const name=layer==='wc'?'دورات المياه':'السلالم'
       add(s.x+(s.w>s.h?s.w*shift:0),s.y+(s.h>=s.w?s.h*shift:0)+(level==='B'&&i===14?10:0),'facility',icon(layer,16),name,selection.service===i,()=>choose({service:i}))
     })
-    for(const zone of model.zones){
-      const code=links[zone.key]
-      if(code)add(zone.x,zone.y,'pin assigned',codeText(code),'ربط شخصي '+codeText(code),selection.code===code,()=>choose({code}))
+    for(const {x,y,code} of model.zones){
+      add(x,y,'unit',code,'موقف '+codeText(code),selection.code===code,()=>choose({code}))
     }
-    if(level==='B')add(...plans.B.pin,'pin',icon('pin',16)+codeText('B12'),'موقف ١٢ ب',selection.code==='B12',()=>choose({code:'B12'}))
+    if(level==='B')add(...plans.B.pin,'pin','<bdi dir="ltr">B12</bdi>','موقف ١٢ ب',selection.code==='B12',()=>choose({code:'B12'}))
     for(const g of all('.bay')){
-      const active=g.dataset.key===selection.zone||(selection.code&&links[g.dataset.key]===selection.code)
+      const active=g.dataset.code===selection.code
       g.classList.toggle('active',!!active)
       pressed(g,!!active)
     }
@@ -325,56 +363,42 @@ export function createGuide(host,demo=false){
     const q=norm($('input').value), list=$('.list')
     const items=floorRows().filter(a=>(!mode||counts(a).mode===mode)&&[a.unit_code,norm(codeText(a.unit_code)),norm(codeText(a.unit_code)).slice(-1)+a.unit_code.slice(1),a.unit_code.slice(1)].some(x=>x.includes(q)))
     items.sort((a,b)=>Number(known(b.unit_code))-Number(known(a.unit_code))||counts(b).free-counts(a).free)
-    $('#count').textContent=arabic(items.length)+' سجل'
+    $('#count').textContent=arabic(items.length)+' '+(items.length===1?'سجل':items.length>=3&&items.length<=10?'سجلات':'سجلًا')
     list.replaceChildren()
     for(const a of items){
       const code=a.unit_code,b=document.createElement('button'),n=counts(a)
       b.className='row';pressed(b,selection.code===code)
-      b.innerHTML=`<span><b>موقف ${codeText(code)}</b><small>${code==='B12'?'مطابق للصورة':known(code)?'ربط شخصي':'الموقع غير محدد'}</small></span><span class="tag ${['','good','mid','busy'][n.mode]}">${arabic(n.free)} متاح</span>`
+      b.innerHTML=`<span><b>موقف ${codeText(code)}</b><small>${known(code)?'<bdi dir="ltr">'+code+'</bdi> · '+(code==='B12'?'أعلى الجناح الأيمن':sides[zoneFor(code).side]):'الموقع غير محدد'}</small></span><span class="tag ${['','good','mid','busy'][n.mode]}">${arabic(n.free)} متاح</span>`
       b.onclick=()=>{choose({code});if(coord(code))focusPoint(coord(code));else fit();if(window.innerWidth<=850) $('.details').scrollIntoView({block:'nearest'})}
       list.append(b)
     }
     if(!items.length)list.innerHTML='<p class="empty">'+(floorRows().length?'لا توجد نتائج مطابقة.':'لا تتوفر سجلات إشغال لهذا الطابق.')+'</p>'
   }
   function renderDetails(){
-    const {code,zone,service}=selection
-    const current=models[level].zones.find(z=>z.key===zone)
+    const {code,service}=selection
     let headline='',title='',copy='',extra=''
     if(code){
-      const a=rowFor(code)
-      title='موقف '+codeText(code)
-      headline=code==='B12'?'محدد في صورة الهيئة':known(code)?'ربط شخصي':'الموقع غير محدد'
-      copy=code==='B12'?'المواقف السفلية، عند كتلة الخدمات أعلى الجناح الأيمن في الرسم.':known(code)?'حُفظ موقع هذا الصف على جهازك.':'اختر صف الوقوف على المخطط إن كنت تعرف موقع هذا الرقم.'
+      const a=rowFor(code), zone=zoneFor(code)
+      title='موقف '+codeText(code)+' · <bdi dir="ltr">'+code+'</bdi>'
+      headline=level==='A'?'المواقف العلوية':'المواقف السفلية'
+      copy=code==='B12'?'أعلى الجناح الأيمن عند كتلة الخدمات، فوق موقف ١٣ ب.':zone?place(zone):'لم يُحدّد موقع هذا الرقم على المخطط.'
       if(a){
         extra=`<div class="measure"><strong>${arabic(counts(a).free)}</strong> متاح من ${arabic(a.total_spaces)} ${demo?'· تجريبي':''}</div>`
         if(!demo)extra+='<a href="/parking/'+code+'">تفاصيل الموقف</a>'
       }
-      if(known(code)&&code!=='B12')extra+='<button class="unlink">إلغاء الربط</button>'
-    }else if(current){
-      headline=current.group;title='صف وقوف'
-      copy='الرقم غير ظاهر في الصورة. يمكنك ربط الصف برقم من السجل وحفظه على هذا الجهاز.'
-      const options=floorRows().filter(a=>!known(a.unit_code))
-      if(options.length)extra=`<div class="bind"><select aria-label="رقم الموقف"><option value="">اختر الرقم</option>${options.map(a=>'<option value="'+a.unit_code+'" '+(a.unit_code===draft?'selected':'')+'>'+codeText(a.unit_code)+'</option>').join('')}</select><button class="save">حفظ الربط</button></div>`
     }else if(service!==undefined){
       headline=level==='A'?'المواقف العلوية':'المواقف السفلية'
       title=layer==='wc'?'دورات المياه':'السلالم'
       copy='موضع تقريبي لمرفق الخدمات في الرسم. اضغط مرتين على المخطط لتكبير التفاصيل.'
     }else{
-      headline=level==='A'?'الطابق أ':'الطابق ب';title='استكشف المواقف'
+      headline=level==='A'?'المواقف العلوية':'المواقف السفلية';title=level==='A'?'١١ وحدة على المخطط':'١٣ وحدة على المخطط'
       copy='اختر صفًا على المخطط أو ابحث برقم الموقف في السجل.'
     }
-    $('.mini').textContent=[title,headline].join(' · ')
-    $('.details').innerHTML=`<div class="line"><span class="eyebrow">${icon('pin',17)} ${headline}</span>${code||zone||service!==undefined?'<button class="dismiss" aria-label="إغلاق">'+icon('close',16)+'</button>':''}</div><h2>${title}</h2><p>${copy}</p>${extra}${storageError?'<p>التخزين المحلي غير متاح. التغييرات مؤقتة.</p>':''}`
+    $('.mini').textContent=[code?'موقف '+codeText(code):title,headline].join(' · ')
+    $('.details').innerHTML=`<div class="line"><span class="eyebrow">${icon('pin',17)} ${headline}</span>${code||service!==undefined?'<button class="dismiss" aria-label="إغلاق">'+icon('close',16)+'</button>':''}</div><h2>${title}</h2><p>${copy}</p>${extra}`
     if($('.dismiss'))$('.dismiss').onclick=()=>choose({})
-    if($('.save')){
-      const sel=$('.bind select'), save=$('.save')
-      save.disabled=!sel.value;sel.onchange=()=>{draft=sel.value;save.disabled=!draft}
-      save.onclick=()=>{if(!sel.value||known(sel.value))return;links[zone]=sel.value;persist();choose({code:sel.value})}
-    }
-    if($('.unlink'))$('.unlink').onclick=()=>{const z=zoneFor(code);if(z){delete links[z.key];persist();choose({zone:z.key})}}
   }
   function choose(next){
-    draft=next.zone&&selection.code&&!known(selection.code)?selection.code:''
     selection=next
     renderMarkers();renderDetails();renderList()
   }
@@ -383,12 +407,10 @@ export function createGuide(host,demo=false){
     for(const b of all('[data-level]'))pressed(b,b.dataset.level===level)
     svg.innerHTML=models[level].drawing
     for(const g of all('.bay')){
-      const click=()=>{const zone=g.dataset.key;choose(links[zone]?{code:links[zone]}:{zone})}
-      g.onclick=click
-      g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click()}}
+      g.onclick=()=>choose({code:g.dataset.code})
     }
     $('input').value='';mode=0;all('[data-mode]').forEach(b=>pressed(b,b.dataset.mode==='0'))
-    fit();choose(level==='B'?{code:'B12'}:{})
+    fit();choose({})
   }
   all('[data-level]').forEach(b=>b.onclick=()=>showFloor(b.dataset.level))
   all('[data-service]').forEach(b=>b.onclick=()=>{
@@ -439,10 +461,9 @@ export function createGuide(host,demo=false){
   stage.addEventListener('click',e=>{if(moved&&e.detail&&!e.target.closest('button'))e.stopPropagation()},true)
   const observer=new ResizeObserver(position);observer.observe(stage)
   const requested=new URLSearchParams(window.location.search).get('unit')?.toUpperCase()
-  const initial=/^[AB][1-9]\d{0,2}$/.test(requested||'')?requested:'B12'
-  showFloor(initial[0])
-  if(initial!=='B12')choose({code:initial})
-  if(requested&&coord(initial)&&initial===requested)focusPoint(coord(initial))
+  const initial=/^[AB][1-9]\d{0,2}$/.test(requested||'')?requested:null
+  showFloor(initial?initial[0]:'A')
+  if(initial){choose({code:initial});focusPoint(coord(initial))}
   return {
     update(data){
       rows=data.filter(a=>/^[AB][1-9]\d{0,2}$/.test(a.unit_code)&&a.unit_code[0]===a.level&&[a.total_spaces,a.occupied_spaces,a.reserved_spaces].every(n=>Number.isInteger(n)&&n>=0))
